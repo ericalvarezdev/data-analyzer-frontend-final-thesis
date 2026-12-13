@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate, Link } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
 import api from "../api/client";
 import axios from "axios";
 import type { FiltroRequest } from "../types/grafico";
@@ -29,6 +30,7 @@ function NuevoGrafico(){
 
     // 1 y 2
     const {archivoId, informeId} = useParams<{archivoId: string; informeId: string}>();
+    const navigate = useNavigate();
 
     const [columnas, setColumnas] = useState<Columna[]>([])
     const [cargandoColumnas, setCargandoColumnas] = useState(true)
@@ -125,16 +127,27 @@ function NuevoGrafico(){
         }
     }
 
-    if(cargandoColumnas) return <p>Cargando columnas...</p>
+    if(cargandoColumnas) return <p className="texto-suave">Cargando columnas...</p>
 
 
     return(
-        <div>
-            <h2>Configurar gráfico</h2>
+        <>
+            <button className="boton-pequeno boton-fantasma volver" onClick={() => navigate(`/informes/${informeId}`)}>
+                <ArrowLeft size={16} /> Volver al informe
+            </button>
 
-            <form onSubmit={manejarSubmit}>
-                <label>
-                    Columna eje X:
+            <div className="pagina-cabecera">
+                <div>
+                    <h1>Nuevo gráfico</h1>
+                    <p>Elige las columnas, cómo agrupar los datos y, si quieres, filtra las filas antes</p>
+                </div>
+            </div>
+
+            {/* 9 - el formulario es una rejilla: los desplegables se colocan en columnas según el ancho
+                de la pantalla, y los filtros, el error y el botón ocupan toda la fila (ancho-completo) */}
+            <form className="panel formulario-grafico" onSubmit={manejarSubmit}>
+                <label className="campo">
+                    Columna del eje X
                     <select value={columnaX} onChange={(e) => setColumnaX(e.target.value)}>
                         <option value="">Selecciona...</option>
                         {columnas.map((columna) => (
@@ -146,7 +159,7 @@ function NuevoGrafico(){
                 </label>
 
 
-                <label>
+                <label className="campo">
                     Operación
                     <select value={operacion} onChange={(e) => setOperacion(e.target.value)}>
                         <option value="recuento">Recuento</option>
@@ -164,8 +177,8 @@ function NuevoGrafico(){
 
                 {/* Solo muestro la selección de la columnaY si la operación lo necesita */}
                 {necesitaColumnaY && (
-                    <label>
-                        Columna eje Y:
+                    <label className="campo">
+                        Columna del eje Y
                         <select value={columnaY} onChange={(e) => setColumnaY(e.target.value)}>
                             <option value="">Selecciona...</option>
                             {/* recuento_distintos solo cuenta valores diferentes, así que vale
@@ -181,10 +194,8 @@ function NuevoGrafico(){
                     </label>
                 )}
 
-                <EditorFiltros columnas={columnas} filtros={filtros} onCambioFiltros={setFiltros} />
-
-                <label>
-                    Tipo de gráfico:
+                <label className="campo">
+                    Tipo de gráfico
                     <select value={tipoGrafico} onChange={(e) => setTipoGrafico(e.target.value)}>
                         <option value="barras">Barras</option>
                         <option value="lineas">Líneas</option>
@@ -200,31 +211,43 @@ function NuevoGrafico(){
                     </select>
                 </label>
 
-                <label>
-                    Nombre (opcional):
-                    <input value={nombre} onChange={(e) => setNombre(e.target.value)}/>
+                <label className="campo">
+                    Nombre (opcional)
+                    <input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ventas por región"/>
                 </label>
 
-                {error && <p style={{color:"red"}}>{error}</p>}
+                <div className="ancho-completo">
+                    <EditorFiltros columnas={columnas} filtros={filtros} onCambioFiltros={setFiltros} />
+                </div>
 
-                <button type="submit" disabled={generando}>
-                    {generando ? "Generando gráfico" : "Generar gráfico"}
-                </button>
+                {error && <p className="mensaje-error ancho-completo">{error}</p>}
+
+                <div className="ancho-completo">
+                    <button type="submit" className="boton-primario" disabled={generando}>
+                        {generando && <span className="spinner" />}
+                        {generando ? "Generando gráfico..." : "Generar gráfico"}
+                    </button>
+                </div>
             </form>
 
+            {/* 10 - el gráfico ya se ha guardado en el informe al generarlo, así que pongo
+                un botón para volver al informe y verlo con los demás */}
             {resultado && (
-                <div>
-                    <h3>{resultado.nombre ?? "resultado"}</h3>
-                    {/* los filtros que se aplicaron, con el mismo texto que sale en el PDF */}
-                    {resultado.filtros_texto && (
-                        <p style={{color:"#666", fontSize:"14px", margin:"4px 0"}}>
-                            Filtros: {resultado.filtros_texto}
-                        </p>
-                    )}
+                <section className="panel separado-arriba">
+                    <div className="panel-cabecera">
+                        <div>
+                            <h3>{resultado.nombre ?? "Resultado"}</h3>
+                            {/* los filtros que se aplicaron, con el mismo texto que sale en el PDF */}
+                            {resultado.filtros_texto && (
+                                <p className="filtros-texto">Filtros: {resultado.filtros_texto}</p>
+                            )}
+                        </div>
+                        <Link className="boton boton-pequeno" to={`/informes/${informeId}`}>Ver el informe</Link>
+                    </div>
                     <GraficoPlotly especificacion={resultado.especificacion}/>
-                </div>
+                </section>
             )}
-        </div>
+        </>
     );
 }
 

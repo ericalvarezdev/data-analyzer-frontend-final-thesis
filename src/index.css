@@ -1,111 +1,769 @@
+/* =====================================================================
+   ESTILOS DE TODA LA APP
+   Aquí está todo el diseño (colores, letra, botones, tablas...) y los
+   componentes solo ponen className="..." con estas clases.
+   ===================================================================== */
+
+
+/* ---------- colores y medidas ----------
+   Los colores salen de la paleta Okabe-Ito, que está pensada para que la
+   distingan también las personas daltónicas. Uso los mismos en la interfaz y
+   en los gráficos, así todo va a juego */
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+    --tinta: #13233a;          /* títulos y texto importante */
+    --texto: #3b4858;          /* texto normal */
+    --texto-suave: #647182;    /* fechas, ayudas, textos secundarios */
+    --papel: #f5f7fa;          /* fondo de la app */
+    --cuadricula: rgba(0, 114, 178, 0.07);  /* las líneas del papel milimetrado */
+    --blanco: #ffffff;
+    --gris-claro: #f0f4f8;     /* cabeceras de tabla, mensajes del chatbot */
+    --borde: #d8e0e8;
+    --borde-boton: #c5cfda;
+    --borde-input: #8593a4;    /* más oscuro para que se vea bien dónde se escribe */
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+    --acento: #0072b2;         /* el azul de Okabe-Ito: botones principales y enlaces */
+    --acento-oscuro: #005b8e;
+    --acento-suave: #e5f1f8;
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+    --ok: #006b4d;      --ok-suave: #e2f3ec;
+    --aviso: #8a5600;   --aviso-suave: #fcf0d9;
+    --error: #b42318;   --error-suave: #fdecea;
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+    --radio: 6px;
+    --alto-barra: 60px;
+
+    color-scheme: light;
+    font-family: "Archivo", "Segoe UI", system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--texto);
+    -webkit-font-smoothing: antialiased;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
-}
-
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
+*, *::before, *::after {
+    box-sizing: border-box;
 }
 
 body {
-  margin: 0;
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--papel);
+    /* papel milimetrado: dos degradados de 1px (líneas horizontales y verticales)
+       que se repiten cada 24px. Es lo que le da a la app el aire de hoja de cálculo */
+    background-image:
+        linear-gradient(var(--cuadricula) 1px, transparent 1px),
+        linear-gradient(90deg, var(--cuadricula) 1px, transparent 1px);
+    background-size: 24px 24px;
 }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+h1, h2, h3, h4 {
+    margin: 0;
+    color: var(--tinta);
+    font-weight: 650;
+    font-stretch: 85%;   /* Archivo un poco más estrecha en los títulos */
+    line-height: 1.2;
+}
+h1 { font-size: 30px; letter-spacing: -0.01em; }
+h2 { font-size: 21px; }
+h3 { font-size: 17px; }
+h4 { font-size: 15px; }
+
+p { margin: 0; }
+
+/* :where() para que un Link con className="boton" coja el color del botón y no el del enlace */
+:where(a) {
+    color: var(--acento);
+    text-underline-offset: 3px;
+}
+:where(a):hover { color: var(--acento-oscuro); }
+
+/* el borde azul que sale al moverse con el tabulador, para poder usar la app sin ratón */
+:focus-visible {
+    outline: 2px solid var(--acento);
+    outline-offset: 2px;
 }
 
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
+
+/* ---------- botones ----------
+   :where() hace que estos estilos base "pesen" 0, así cualquier clase
+   (.boton-primario, .boton-peligro...) los sobreescribe sin pelearse.
+   .boton es para los Link que tienen que parecer un botón */
+:where(button, .boton) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--borde-boton);
+    border-radius: var(--radio);
+    background: var(--blanco);
+    color: var(--tinta);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s;
 }
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
+:where(button, .boton):hover {
+    background: var(--gris-claro);
+    color: var(--tinta);
 }
-p {
-  margin: 0;
+:where(button):disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
 }
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+.boton-primario {
+    background: var(--acento);
+    border-color: var(--acento);
+    color: var(--blanco);
+}
+.boton-primario:hover {
+    background: var(--acento-oscuro);
+    border-color: var(--acento-oscuro);
+    color: var(--blanco);
 }
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+.boton-peligro { color: var(--error); }
+.boton-peligro:hover {
+    background: var(--error-suave);
+    border-color: var(--error);
+    color: var(--error);
+}
+
+/* sin borde ni fondo, para acciones secundarias (cerrar sesión, renombrar...) */
+.boton-fantasma {
+    background: transparent;
+    border-color: transparent;
+}
+
+.boton-pequeno {
+    height: 30px;
+    padding: 0 10px;
+    font-size: 13px;
+}
+
+/* botón cuadrado que solo lleva un icono (por ejemplo la papelera) */
+.boton-icono {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+}
+
+
+/* ---------- formularios ---------- */
+:where(input:not([type="checkbox"]):not([type="file"]), select) {
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid var(--borde-input);
+    border-radius: var(--radio);
+    background: var(--blanco);
+    color: var(--tinta);
+    font: inherit;
+    font-size: 14px;
+    min-width: 0;
+}
+
+input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--acento);
+}
+
+/* etiqueta con el texto encima del control:
+   <label className="campo">Columna eje X <select>...</select></label> */
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--tinta);
+}
+.campo :where(input, select) { font-weight: 400; }
+
+
+/* ---------- estructura de las páginas ---------- */
+#root {
+    min-height: 100vh;
+}
+
+/* barra de arriba con el logo y el menú, se queda fija al hacer scroll */
+.barra-superior {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--blanco);
+    border-bottom: 1px solid var(--borde);
+}
+.barra-superior-contenido {
+    max-width: 1320px;
+    height: var(--alto-barra);
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+}
+
+.marca {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--tinta);
+    font-size: 19px;
+    font-weight: 700;
+    font-stretch: 80%;
+    text-decoration: none;
+}
+.marca:hover { color: var(--tinta); }
+
+.menu {
+    display: flex;
+    flex: 1;
+    gap: 4px;
+}
+.menu a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: var(--alto-barra);
+    padding: 0 12px;
+    border-bottom: 2px solid transparent;
+    color: var(--texto);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+.menu a:hover { color: var(--tinta); }
+/* NavLink le pone la clase "active" al enlace de la página en la que estoy */
+.menu a.active {
+    color: var(--acento);
+    border-bottom-color: var(--acento);
+}
+
+.pagina {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 32px 24px 64px;
+}
+
+/* título de la página a la izquierda y sus botones a la derecha */
+.pagina-cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+.pagina-cabecera p {
+    margin-top: 6px;
+    color: var(--texto-suave);
+}
+
+.acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.panel {
+    padding: 20px;
+    background: var(--blanco);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+}
+.panel-cabecera {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+/* título con un icono delante (por ejemplo "Resumen con IA") */
+.titulo-con-icono {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* título de una parte de la página ("Tus archivos") */
+.titulo-seccion { margin: 32px 0 12px; }
+
+/* botón de "Volver" que va encima del título */
+.volver { margin: -8px 0 12px -10px; }
+
+.texto-suave {
+    color: var(--texto-suave);
+    font-size: 13px;
+}
+
+/* ---------- mensajes y estados ---------- */
+.mensaje-error {
+    padding: 10px 14px;
+    border-left: 3px solid var(--error);
+    border-radius: var(--radio);
+    background: var(--error-suave);
+    color: var(--error);
+    font-size: 14px;
+}
+
+/* cuando una lista está vacía: en vez de un texto suelto, un hueco que invita a hacer algo */
+.vacio {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 40px 24px;
+    border: 1px dashed var(--borde-input);
+    border-radius: var(--radio);
+    background: var(--blanco);
+    color: var(--texto-suave);
+    text-align: center;
+}
+.vacio strong { color: var(--tinta); }
+
+/* estado del archivo (listo, procesando, error): una pastilla con un puntito de color */
+.insignia {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--gris-claro);
+    color: var(--texto);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.insignia::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+.insignia-ok { background: var(--ok-suave); color: var(--ok); }
+.insignia-aviso { background: var(--aviso-suave); color: var(--aviso); }
+.insignia-error { background: var(--error-suave); color: var(--error); }
+
+/* ruedecita de "cargando" */
+.spinner {
+    display: inline-block;
+    width: 15px;
+    height: 15px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: girar 0.7s linear infinite;
+}
+@keyframes girar {
+    to { transform: rotate(360deg); }
+}
+/* si el usuario tiene activado "reducir movimiento" en su sistema, gira mucho más lento */
+@media (prefers-reduced-motion: reduce) {
+    .spinner { animation-duration: 2.5s; }
+}
+
+
+/* ---------- tablas ---------- */
+.tabla-contenedor {
+    overflow-x: auto;
+    background: var(--blanco);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+}
+.tabla {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;   /* números del mismo ancho, así se alinean */
+}
+.tabla th {
+    padding: 10px 14px;
+    background: var(--gris-claro);
+    border-bottom: 1px solid var(--borde);
+    color: var(--tinta);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+}
+.tabla td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--borde);
+    vertical-align: middle;
+}
+.tabla tbody tr:last-child td { border-bottom: none; }
+.tabla tbody tr:hover { background: #fafcfe; }
+.tabla .acciones { justify-content: flex-end; flex-wrap: nowrap; }
+
+/* ---------- móvil y pantallas pequeñas ---------- */
+@media (max-width: 760px) {
+    .pagina { padding: 20px 16px 48px; }
+    h1 { font-size: 24px; }
+
+    /* el menú baja a una segunda fila */
+    .barra-superior-contenido {
+        flex-wrap: wrap;
+        height: auto;
+        padding: 10px 16px 0;
+        gap: 4px 16px;
+    }
+    .marca { margin-right: auto; }   /* así "Cerrar sesión" se queda a la derecha */
+    .menu {
+        order: 3;
+        flex-basis: 100%;   /* ocupa toda la fila, así baja debajo del logo */
+        overflow-x: auto;
+    }
+    .menu a { height: 44px; }
+}
+
+
+/* =====================================================================
+   A PARTIR DE AQUÍ: LO DE CADA PÁGINA
+   ===================================================================== */
+
+/* ---------- textos y huecos que faltaban ---------- */
+/* el texto de ayuda debajo de un campo (por ejemplo "Mínimo 8 caracteres") no va en negrita */
+.campo .texto-suave { font-weight: 400; }
+
+.texto-error {
+    color: var(--error);
+    font-size: 13px;
+}
+
+.separado-arriba { margin-top: 16px; }
+
+/* panel que no ocupa todo el ancho (mi perfil) */
+.panel-estrecho { max-width: 560px; }
+
+/* lista de datos con el nombre a la izquierda y el valor a la derecha (mi perfil) */
+.datos {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 10px 32px;
+    margin: 0;
+}
+.datos dt { color: var(--texto-suave); }
+.datos dd {
+    margin: 0;
+    color: var(--tinta);
+    font-weight: 600;
+}
+
+/* ---------- previsualización ---------- */
+/* la previsualización la pinto como una hoja de cálculo: cuadrícula y número de fila */
+.hoja {
+    max-height: 70vh;
+    overflow: auto;
+    background: var(--blanco);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+}
+.tabla-hoja {
+    border-collapse: collapse;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+.tabla-hoja th,
+.tabla-hoja td {
+    max-width: 260px;
+    padding: 6px 10px;
+    border: 1px solid var(--borde);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.tabla-hoja thead th {
+    position: sticky;   /* la cabecera se queda arriba al bajar */
+    top: 0;
+    background: var(--gris-claro);
+    color: var(--tinta);
+    font-weight: 600;
+    text-align: left;
+}
+.tabla-hoja .numero-fila {
+    background: var(--gris-claro);
+    color: var(--texto-suave);
+    text-align: right;
+}
+
+/* ---------- archivos: zona para arrastrar el archivo ----------
+   es un trozo de papel milimetrado más marcado, y se pone azul al pasar un archivo por encima */
+.zona-subida {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 36px 24px;
+    border: 2px dashed var(--borde-input);
+    border-radius: var(--radio);
+    background-color: var(--blanco);
+    background-image:
+        linear-gradient(rgba(0, 114, 178, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 114, 178, 0.06) 1px, transparent 1px);
+    background-size: 12px 12px;
+    color: var(--texto-suave);
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s;
+}
+.zona-subida:hover,
+.zona-subida.arrastrando {
+    border-color: var(--acento);
+    background-color: var(--acento-suave);
+}
+.zona-subida svg { color: var(--acento); }
+.zona-subida strong {
+    color: var(--tinta);
+    font-size: 16px;
+}
+/* sin esto, al pasar el archivo por encima del icono o del texto salta el dragleave
+   de la zona y el azul parpadea. Así los hijos no reciben el ratón y solo cuenta la zona */
+.zona-subida > * { pointer-events: none; }
+/* el input de archivo no se ve (la zona hace de botón), pero sigue ahí para poder
+   llegar con el tabulador, y entonces se marca toda la zona */
+.zona-subida input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+.zona-subida:focus-within {
+    outline: 2px solid var(--acento);
+    outline-offset: 2px;
+}
+
+/* nombre del informe en la tabla de informes (es un enlace a su detalle) */
+.nombre-informe {
+    color: var(--tinta);
+    font-weight: 600;
+    text-decoration: none;
+}
+.nombre-informe:hover {
+    color: var(--acento);
+    text-decoration: underline;
+}
+
+.nombre-archivo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--tinta);
+    font-weight: 600;
+}
+.nombre-archivo svg { color: var(--ok); flex-shrink: 0; }
+
+
+/* ---------- informe: gráficos y chat ---------- */
+/* los gráficos a la izquierda y el chat a la derecha (fijo al hacer scroll) */
+.informe-con-chat {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 400px;
+    gap: 24px;
+    align-items: start;
+}
+.informe-con-chat > aside {
+    position: sticky;
+    top: calc(var(--alto-barra) + 24px);
+}
+
+.lista-graficos {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+.filtros-texto {
+    margin-top: 4px;
+    color: var(--texto-suave);
+    font-size: 13px;
+}
+
+/* el resumen de la IA lleva una raya azul a la izquierda para distinguirlo de los gráficos */
+.resumen-ia {
+    border-left: 3px solid var(--acento);
+}
+.resumen-ia p {
+    max-width: 75ch;
+    white-space: pre-wrap;
+}
+
+.chat {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - var(--alto-barra) - 48px);
+    min-height: 460px;
+    padding: 0;
+}
+.chat-cabecera {
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--borde);
+}
+.chat-mensajes {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 18px;
+    overflow-y: auto;
+}
+/* cada mensaje (la burbuja y, si trae, su gráfico) */
+.mensaje {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+}
+.burbuja {
+    max-width: 85%;
+    padding: 9px 13px;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+}
+/* los mensajes del usuario a la derecha en azul y los del chatbot a la izquierda en gris */
+.mensaje-usuario { align-items: flex-end; }
+.mensaje-usuario .burbuja {
+    background: var(--acento);
+    color: var(--blanco);
+    border-bottom-right-radius: 4px;
+}
+.mensaje-chatbot .burbuja {
+    background: var(--gris-claro);
+    color: var(--tinta);
+    border-bottom-left-radius: 4px;
+}
+/* la burbuja de "Pensando..." con la ruedecita al lado */
+.pensando {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.chat-grafico {
+    align-self: stretch;   /* el gráfico ocupa todo el ancho del chat */
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+}
+.chat-grafico button { align-self: flex-start; }
+
+/* la receta que ha entendido la IA (tipo de gráfico, operación, columnas y filtros) */
+.receta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.receta span {
+    padding: 1px 9px;
+    border: 1px solid var(--borde);
+    border-radius: 999px;
+    background: var(--gris-claro);
+    color: var(--texto);
+    font-size: 12px;
+}
+
+.chat-formulario {
+    display: flex;
+    gap: 8px;
+    padding: 12px;
+    border-top: 1px solid var(--borde);
+}
+.chat-formulario input { flex: 1; }
+
+
+/* ---------- nuevo gráfico y filtros ---------- */
+.formulario-grafico {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+}
+.formulario-grafico .ancho-completo { grid-column: 1 / -1; }
+
+.editor-filtros {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    border: 1px dashed var(--borde-input);
+    border-radius: var(--radio);
+}
+.lista-filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.chip-filtro {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 2px 2px 10px;
+    border-radius: 999px;
+    background: var(--acento-suave);
+    color: var(--tinta);
+    font-size: 13px;
+}
+/* la X para quitar el filtro */
+.chip-filtro button {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+}
+.chip-filtro button:hover { background: var(--blanco); }
+
+.nuevo-filtro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+/* checkbox con su texto al lado (el NO de los filtros) */
+.casilla {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--tinta);
+}
+
+
+/* ---------- login y registro ---------- */
+.pantalla-acceso {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+}
+.panel-acceso {
+    width: 100%;
+    max-width: 400px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 32px;
+}
+.panel-acceso :where(input, button) { width: 100%; }
+
+/* en pantallas medianas el chat pasa debajo de los gráficos */
+@media (max-width: 1100px) {
+    .informe-con-chat { grid-template-columns: minmax(0, 1fr); }
+    .informe-con-chat > aside { position: static; }
+    .chat { height: 600px; }
 }

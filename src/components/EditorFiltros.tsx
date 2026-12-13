@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Plus, X } from "lucide-react";
 import type { Columna } from "../types/archivo";
 import type { FiltroRequest } from "../types/grafico";
 
@@ -12,13 +13,37 @@ interface EditorFiltroProps{
     onCambioFiltros: (nuevosFiltros: FiltroRequest[]) => void;
 }
 
+// texto corto de un filtro ya añadido para enseñarlo en su pastilla,
+// por ejemplo "es West", "mayor que 100" o "en el T4 de 2017"
+function describirFiltro(filtro: FiltroRequest): string {
+    const valores = filtro.valores
+
+    switch(filtro.tipo_filtro) {
+        case "valor_exacto": return `es ${valores[0]}`
+        case "diferente_de": return `no es ${valores[0]}`
+        case "rango":
+        case "fecha_entre": return `entre ${valores[0]} y ${valores[1]}`
+        case "mayor_que": return `mayor que ${valores[0]}`
+        case "menor_que": return `menor que ${valores[0]}`
+        case "lista_valores": return `es ${valores.join(", ")}`
+        case "contiene_texto": return `contiene "${valores[0]}"`
+        case "fecha_antes_de": return `antes del ${valores[0]}`
+        case "fecha_despues_de": return `después del ${valores[0]}`
+        case "fecha_dia": return `el día ${valores[0]}`
+        case "fecha_mes": return `en el mes ${valores[0]}`
+        case "fecha_trimestre": return `en el T${valores[1]} de ${valores[0]}`
+        case "fecha_ultimos_dias": return `en los últimos ${valores[0]} días`
+        default: return `${filtro.tipo_filtro} ${valores.join(", ")}`
+    }
+}
+
 
 // 1 - Recibo del padre las columnas, los filtros actuales y una función para modificarlos
 // 2 - Guardo en estados propios lo que el usuario esta escribiendo en el formulario
 // 3 - Al pulsar añadir filtro, recojo esos datos y creo un nuevo filtro
 // 4 - Añado el nuevo elemento filtro a la lista y se lo devuelvo al padre con onCambioFiltros
-// 5 - Al pulsar "Quitar", elimino ese filtro y también devuelvo la lista al padre
-// 6 - Muestro los filtros actuales y el formulario para añadir nuevos
+// 5 - Al pulsar la X de un filtro, lo elimino y también devuelvo la lista al padre
+// 6 - Muestro los filtros actuales (como pastillas) y el formulario para añadir nuevos
 // 7 - Limpio el formulario después de añadir un filtro
 function EditorFiltros({columnas, filtros, onCambioFiltros} : EditorFiltroProps) {
 
@@ -168,34 +193,46 @@ function EditorFiltros({columnas, filtros, onCambioFiltros} : EditorFiltroProps)
     }
 
     return (
-        <div style={{border:"1px dashed #999", padding:"8px", marginTop:"8px"}}>
+        <div className="editor-filtros">
             <h4>Filtros</h4>
 
-            {/* Lista de filtros ya añadidos y el botón de quitar un filtro*/}
-            {filtros.length === 0 && <p>Sin filtros (se usarán todos los datos)</p>}
-            {filtros.map((filtro, indice) => (
-                <div key={indice}>
-                    <span>
-                        {/* el conector del primer filtro no se usa para nada, así que no lo muestro */}
-                        {indice > 0 && (filtro.conector === "OR" ? "O " : "Y ")}
-                        {filtro.negado && "NO "}
-                        {nombreColumna(filtro.columna_id)} - {filtro.tipo_filtro} - [{filtro.valores.join(", ")}]
-                    </span>
-                    <button type="button" onClick={() => manejarQuitarFiltro(indice)}>
-                        Quitar
-                    </button>
+            {/* 6 - los filtros ya añadidos como pastillas, cada una con su X para quitarla */}
+            {filtros.length === 0 ? (
+                <p className="texto-suave">Sin filtros: se usarán todas las filas</p>
+            ) : (
+                <div className="lista-filtros">
+                    {filtros.map((filtro, indice) => (
+                        <span key={indice} className="chip-filtro">
+                            {/* el conector del primer filtro no se usa para nada, así que no lo muestro */}
+                            {indice > 0 && (filtro.conector === "OR" ? "O " : "Y ")}
+                            {filtro.negado && "NO "}
+                            {nombreColumna(filtro.columna_id)} {describirFiltro(filtro)}
+                            <button type="button" onClick={() => manejarQuitarFiltro(indice)} title="Quitar filtro" aria-label="Quitar filtro">
+                                <X size={14} />
+                            </button>
+                        </span>
+                    ))}
                 </div>
-            ))}
+            )}
 
             {/* Formulario para añadir un filtro nuevo */}
-            <div style={{marginTop:"8px"}}>
+            <div className="nuevo-filtro">
+                {/* con qué se junta este filtro con los anteriores. En el primero da igual,
+                    así que solo lo enseño cuando ya hay algún filtro */}
+                {filtros.length > 0 && (
+                    <select value={conector} onChange={(e) => setConector(e.target.value)} aria-label="Cómo se junta con los filtros anteriores">
+                        <option value="AND">Y</option>
+                        <option value="OR">O</option>
+                    </select>
+                )}
+
                 {/* NOT: le da la vuelta a este filtro (por ejemplo NO Ciudad = Barcelona) */}
-                <label>
+                <label className="casilla">
                     <input type="checkbox" checked={negado} onChange={(e) => setNegado(e.target.checked)} />
                     NO
                 </label>
 
-                <select value={columnaId} onChange={(e) => setColumnaId(e.target.value)}>
+                <select value={columnaId} onChange={(e) => setColumnaId(e.target.value)} aria-label="Columna">
                     <option value="">Columna...</option>
                     {columnasDisponibles.map((columna) => (
                         <option key={columna.id} value={columna.id}>
@@ -204,13 +241,13 @@ function EditorFiltros({columnas, filtros, onCambioFiltros} : EditorFiltroProps)
                     ))}
                 </select>
 
-                <select value={tipoFiltro} onChange={(e) => manejarCambioTipoFiltro(e.target.value)}>
+                <select value={tipoFiltro} onChange={(e) => manejarCambioTipoFiltro(e.target.value)} aria-label="Tipo de filtro">
                     <option value="valor_exacto">Valor exacto</option>
                     <option value="diferente_de">Diferente de</option>
                     <option value="rango">Rango</option>
                     <option value="mayor_que">Mayor que</option>
                     <option value="menor_que">Menor que</option>
-                    <option value="lista_valores">lista_valores</option>
+                    <option value="lista_valores">Lista de valores</option>
                     <option value="contiene_texto">Contiene texto</option>
                     <option value="fecha_antes_de">Fecha antes de</option>
                     <option value="fecha_despues_de">Fecha después de</option>
@@ -264,16 +301,10 @@ function EditorFiltros({columnas, filtros, onCambioFiltros} : EditorFiltroProps)
                 )}
 
                 {/* los últimos días se cuentan desde la última fecha del archivo, no desde hoy */}
-                {tipoFiltro === "fecha_ultimos_dias" && <span> (desde la última fecha del archivo)</span>}
-
-                {/* con qué se junta este filtro con los filtros anteriores, en el primero da igual */}
-                <select value={conector} onChange={(e) => setConector(e.target.value)}>
-                    <option value="AND">Y</option>
-                    <option value="OR">O</option>
-                </select>
+                {tipoFiltro === "fecha_ultimos_dias" && <span className="texto-suave">desde la última fecha del archivo</span>}
 
                 <button type="button" onClick={manejarAñadirFiltro}>
-                    Añadir Filtro
+                    <Plus size={16} /> Añadir filtro
                 </button>
             </div>
         </div>

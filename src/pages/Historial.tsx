@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import { Eye, FolderOpen, Pencil, Trash2 } from "lucide-react";
 import api from "../api/client";
 import type { InformeResponse } from "../types/informes";
 
@@ -59,47 +60,87 @@ function Historial() {
     }
 
 
-
-
-    if(cargando) return <p>Cargando historial...</p>
-    if(error) return <p style={{color: "red"}}>{error}</p>
-    if(informes.length === 0) return <p>Todavía no has generado ningún informe</p>
+    if(cargando) return <p className="texto-suave">Cargando informes...</p>
+    if(error) return <p className="mensaje-error">{error}</p>
 
     return(
-        <div>
-            <h2>Historial de informes</h2>
+        <>
+            <div className="pagina-cabecera">
+                <div>
+                    <h1>Informes</h1>
+                    <p>Todos los informes que has creado, con sus gráficos y su chat</p>
+                </div>
+            </div>
 
             {/* Antes aquí también pintaba los gráficos de cada informe, pero con varios
             informes grandes la página se quedaba enorme, así que ahora esto es solo la
-            lista y cada informe tiene su propia página en DetalleInforme */}
-            {informes.map((informe) => (
-                <div key={informe.id} style={{border: "1px solid #ccc", padding: "12px", marginBottom: "16px"}}>
-                   {informeEditandoId === informe.id ? (
-                        <div>
-                            <input value={nombreEditado} onChange={(e) => setNombreEditado(e.target.value)} />
-                            <button onClick={() => guardarNombre(informe.id)}>Guardar</button>
-                            <button onClick={() => setInformeEditandoId(null)}>Cancelar</button>
-                        </div>
-                    ):(
-                        <h3>
-                            {informe.nombre ?? `Informe #${informe.id}`}
-                            {" "}
-                            <button onClick={() => empezarAEditar(informe)}>Renombrar</button>
-                        </h3>
-                    )}
-                    <p>Creado: {new Date(informe.fecha_creacion).toLocaleString()}</p>
-                    <p>{informe.graficos.length} gráfico(s)</p>
-
-                    <Link to={`/informes/${informe.id}`}>
-                        Ver informe
-                    </Link>
-                    {" | "}
-                    <button onClick={() => manejarBorrarInforme(informe.id)}>
-                        Borrar informe
-                    </button>
+            lista (en una tabla) y cada informe tiene su propia página en DetalleInforme */}
+            {informes.length === 0 ? (
+                <div className="vacio">
+                    <FolderOpen size={28} />
+                    <strong>Todavía no has creado ningún informe</strong>
+                    <span>Créalo desde <Link to="/archivos">tus archivos</Link>, a mano o con IA</span>
                 </div>
-            ))}
-        </div>
+            ) : (
+                <div className="tabla-contenedor">
+                    <table className="tabla">
+                        <thead>
+                            <tr>
+                                <th>Informe</th>
+                                <th>Gráficos</th>
+                                <th>Creado</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {informes.map((informe) => (
+                                <tr key={informe.id}>
+                                    <td>
+                                        {/* mientras se renombra, el nombre pasa a ser un input con guardar y cancelar */}
+                                        {informeEditandoId === informe.id ? (
+                                            <div className="acciones">
+                                                <input
+                                                    value={nombreEditado}
+                                                    onChange={(e) => setNombreEditado(e.target.value)}
+                                                    aria-label="Nombre del informe"
+                                                    autoFocus
+                                                />
+                                                <button className="boton-pequeno boton-primario" onClick={() => guardarNombre(informe.id)}>Guardar</button>
+                                                <button className="boton-pequeno boton-fantasma" onClick={() => setInformeEditandoId(null)}>Cancelar</button>
+                                            </div>
+                                        ) : (
+                                            <Link className="nombre-informe" to={`/informes/${informe.id}`}>
+                                                {informe.nombre ?? `Informe #${informe.id}`}
+                                            </Link>
+                                        )}
+                                    </td>
+                                    <td>{informe.graficos.length}</td>
+                                    <td>{new Date(informe.fecha_creacion).toLocaleString()}</td>
+                                    <td>
+                                        <div className="acciones">
+                                            <button className="boton-pequeno boton-fantasma" onClick={() => empezarAEditar(informe)}>
+                                                <Pencil size={16} /> Renombrar
+                                            </button>
+                                            <Link className="boton boton-pequeno" to={`/informes/${informe.id}`}>
+                                                <Eye size={16} /> Ver informe
+                                            </Link>
+                                            <button
+                                                className="boton-icono boton-fantasma boton-peligro"
+                                                onClick={() => manejarBorrarInforme(informe.id)}
+                                                title="Borrar informe"
+                                                aria-label="Borrar informe"
+                                            >
+                                                <Trash2 size={16} />
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            )}
+        </>
     );
 }
 

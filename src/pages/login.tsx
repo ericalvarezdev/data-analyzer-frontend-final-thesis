@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import axios from "axios";
 import api from "../api/client";
 import type{ TokenResponse } from "../types/auth";
+import Logo from "../components/Logo";
 
 
 function Login(){
     const[email, setEmail] = useState("")
     const[contraseña, setContraseña] = useState("")
-    const[error, setError] = useState<String|null>(null)
+    const[error, setError] = useState<string|null>(null)
     const[cargando, setCargando] = useState(false)
 
 
@@ -28,8 +30,6 @@ function Login(){
         datos.append("username", email);
         datos.append("password", contraseña);
 
-
-
         try {
 
             // la respuesta será del tipo TokenResponse y le envío datos para hacer el login
@@ -42,55 +42,72 @@ function Login(){
                                                 }
                                             }
             )
-            
+
             // guardo el token para poder usarlo en las siguientes peticiones
             // lo guardo en localStorage para que sobreviva a un refresco de página
             localStorage.setItem("token", respuesta.data.access_token)
 
             // redirige tras el login correcto
             navigate("/archivos")
-        } catch(err: any) {
-            console.log("Status:", err.response?.status);
-            console.log(JSON.stringify(err.response?.data, null, 2));            
-            setError("Ha ocurrido un error");
-
-            // Capturo excepción lanzado por el backend
-            setError("Email o contraseña incorrectos")
+        } catch(err) {
+            // si no hay respuesta es que el backend no ha contestado (no está arrancado, o la web no
+            // está en localhost:5173 y el CORS la bloquea). Antes salía siempre "Email o contraseña
+            // incorrectos" y no se sabía qué pasaba de verdad
+            if(axios.isAxiosError(err) && !err.response) {
+                setError("No se puede conectar con el servidor. Comprueba que el backend está arrancado")
+            } else {
+                setError("Email o contraseña incorrectos")
+            }
         } finally {
             setCargando(false)
         }
     }
 
     return (
-        <form onSubmit={manejarEnvio}>
-            <h2>Iniciar Sesión</h2>
-            <input
-                type="email"
-                value={email}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
-                placeholder="Email"
-                required
-            />
-            <input
-                type="password"
-                value={contraseña}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setContraseña(e.target.value)}
-                placeholder="Contraseña"
-                required
-            />
+        <div className="pantalla-acceso">
+            <form className="panel panel-acceso" onSubmit={manejarEnvio}>
+                <Logo />
+                <div>
+                    <h1>Inicia sesión</h1>
+                    <p className="texto-suave">Entra para ver tus archivos e informes</p>
+                </div>
 
-            {/* Si error tiene algún valor, muestra este */}
-            {error && <p style={{color: "red"}}>{error}</p>}
+                <label className="campo">
+                    Email
+                    <input
+                        type="email"
+                        value={email}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
+                        placeholder="tu@email.com"
+                        autoComplete="email"
+                        required
+                    />
+                </label>
 
+                <label className="campo">
+                    Contraseña
+                    <input
+                        type="password"
+                        value={contraseña}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setContraseña(e.target.value)}
+                        autoComplete="current-password"
+                        required
+                    />
+                </label>
 
-            <button type="submit" disabled={cargando}>
-                {cargando ? "Entrando...": "Entrar"}
-            </button>
+                {/* Si error tiene algún valor, muestra este */}
+                {error && <p className="mensaje-error">{error}</p>}
 
-            <p>
-                No tienes cuenta? <Link to="/registro">Registrarse</Link>
-            </p>
-        </form>
+                <button type="submit" className="boton-primario" disabled={cargando}>
+                    {cargando && <span className="spinner" />}
+                    {cargando ? "Entrando..." : "Entrar"}
+                </button>
+
+                <p className="texto-suave">
+                    ¿No tienes cuenta? <Link to="/registro">Crea una</Link>
+                </p>
+            </form>
+        </div>
     );
 }
 

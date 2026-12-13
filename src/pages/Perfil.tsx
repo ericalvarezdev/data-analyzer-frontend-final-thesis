@@ -20,17 +20,31 @@ function Perfil () {
         cargarUsuario();
     },[])
 
-    if(error) return <p style={{color:"red"}}>{error}</p>
+    if(error) return <p className="mensaje-error">{error}</p>
     // Mientras el usuario no se haya cargado muestro Cargando...
-    if(!usuario) return <p>Cargando...</p>
+    if(!usuario) return <p className="texto-suave">Cargando...</p>
 
     return(
-        <div>
-            <h2>Mi perfil</h2>
-            <p>Nombre: {usuario.nombre}</p>
-            <p>Email: {usuario.email}</p>
-            <p>Registrado el: {new Date(usuario.fecha_registro).toLocaleDateString()}</p>
-        </div>
+        <>
+            <div className="pagina-cabecera">
+                <div>
+                    <h1>Mi perfil</h1>
+                    <p>Los datos de tu cuenta</p>
+                </div>
+            </div>
+
+            {/* dl es una lista de "nombre del dato" (dt) y "valor" (dd), justo lo que es esto */}
+            <section className="panel panel-estrecho">
+                <dl className="datos">
+                    <dt>Nombre</dt>
+                    <dd>{usuario.nombre}</dd>
+                    <dt>Email</dt>
+                    <dd>{usuario.email}</dd>
+                    <dt>Registrado el</dt>
+                    <dd>{new Date(usuario.fecha_registro).toLocaleDateString()}</dd>
+                </dl>
+            </section>
+        </>
     );
 }
 
